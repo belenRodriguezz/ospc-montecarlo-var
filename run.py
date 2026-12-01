@@ -84,9 +84,14 @@ def run_ray(batches, mu, chol, w, workers):
     finally:
         ray.shutdown()
         
-VERSIONS = {"serial": run_serial, "threads": run_threads, "pool": run_pool,
-            "ray": run_ray}
 
+def run_blas(batches, mu, chol, w, workers):
+    from threadpoolctl import threadpool_limits
+    with threadpool_limits(limits=workers, user_api="blas"):
+        return [simulate_batch(s, n, mu, chol, w) for s, n in batches]
+    
+    
+VERSIONS = {"serial": run_serial, "threads": run_threads, "pool": run_pool, "blas": run_blas, "ray": run_ray}
 
 
 def main():
