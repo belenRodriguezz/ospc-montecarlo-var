@@ -10,7 +10,7 @@
 # the partition copy). With N0 = 3e7, 64 workers means N = 1.9e9, about 31 GB.
 #SBATCH --job-name=var-weak
 #SBATCH --cpus-per-task=64
-#SBATCH --mem=40G
+#SBATCH --mem=32G
 #SBATCH --time=01:00:00
 #SBATCH --output=results/logs/%x_%j.out
 
@@ -19,7 +19,7 @@ cd "$SLURM_SUBMIT_DIR"
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 
 VERSION=${1:-pool}
-N0=${N0:-30000000}
+N0=${N0:-20000000}
 ASSETS=${ASSETS:-40}
 REP=${REP:-1}
 CSV=results/weak_${VERSION}_${SLURM_JOB_ID}.csv

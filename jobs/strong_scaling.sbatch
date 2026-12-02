@@ -8,7 +8,7 @@
 # jump from 32 to 64 workers shows the hardware-thread effect.
 #SBATCH --job-name=var-strong
 #SBATCH --cpus-per-task=64
-#SBATCH --mem=16G
+#SBATCH --mem=32G
 #SBATCH --time=01:00:00
 #SBATCH --output=results/logs/%x_%j.out
 
