@@ -20,9 +20,9 @@ export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 
 VERSION=${1:-pool}
 N0=${N0:-30000000}
-ASSETS=40
+ASSETS=${ASSETS:-40}
 REP=${REP:-1}
-CSV=results/weak_${VERSION}.csv
+CSV=results/weak_${VERSION}_${SLURM_JOB_ID}.csv
 
 echo "node=$SLURMD_NODENAME job=$SLURM_JOB_ID cpus=$SLURM_CPUS_PER_TASK version=$VERSION N0=$N0 rep=$REP"
 # Node load at the start of the job, so outliers can be explained
