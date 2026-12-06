@@ -1,0 +1,26 @@
+node=fortran job=42928 cpus=64 version=threads N0=20000000 rep=5
+37.06 30.45 31.81 10/5544 1824238
+   JOBID PARTITION                           NAME     USER ST       TIME  NODES CPUS TRES_PER_NOD NODELIST(REASON)
+   42911       cpu                 car_emdb_multi rsanchez  R      45:00      1    8          N/A fortran
+   42442       cpu                          bench     pc85  R    8:56:03      1   64          N/A fortran
+   42887       cpu              crash-final-scale     pc47  R    1:47:00      1   64          N/A fortran
+   42928       cpu                       var-weak     pc05  R       0:00      1   64          N/A fortran
+   40589       gpu                        diff_pe rsanchez  R    8:59:33      1   16 gres/gpu:rtx fortran
+   38707       gpu                         george   hpca35  R    3:16:30      1   48   gres/gpu:1 fortran
+   42934 interacti          jupyterhub-singleuser     pc20  R       7:30      1    2          N/A fortran
+   42929 interacti          jupyterhub-singleuser     pc04  R      16:00      1    2          N/A fortran
+   42919 interacti          jupyterhub-singleuser     pc78  R      28:30      1    2          N/A fortran
+   42917 interacti          jupyterhub-singleuser     pc37  R      30:00      1    2          N/A fortran
+   42888 interacti          jupyterhub-singleuser     pc44  R    1:46:30      1    2          N/A fortran
+pid 1824236's current affinity list: 81-106,122-127,337-362,378-383
+threads  workers=1   n=20,000,000 assets=50 (synthetic)  VaR=27,341.09  ES=31,352.01  sim=11.93s  quantile=0.04s  total=11.99s
+threads  workers=2   n=40,000,000 assets=50 (synthetic)  VaR=27,349.29  ES=31,354.65  sim=11.89s  quantile=0.10s  total=12.00s
+threads  workers=4   n=80,000,000 assets=50 (synthetic)  VaR=27,345.04  ES=31,347.95  sim=11.84s  quantile=0.18s  total=12.03s
+threads  workers=8   n=160,000,000 assets=50 (synthetic)  VaR=27,340.05  ES=31,342.40  sim=12.10s  quantile=0.43s  total=12.54s
+threads  workers=16  n=320,000,000 assets=50 (synthetic)  VaR=27,335.19  ES=31,337.77  sim=12.56s  quantile=0.85s  total=13.44s
+threads  workers=32  n=640,000,000 assets=50 (synthetic)  VaR=27,336.17  ES=31,339.04  sim=15.00s  quantile=1.50s  total=16.53s
+threads  workers=64  n=1,280,000,000 assets=50 (synthetic)  VaR=27,336.06  ES=31,339.76  sim=22.34s  quantile=2.76s  total=25.14s
+JobID           Elapsed   TotalCPU     MaxRSS        NodeList 
+------------ ---------- ---------- ---------- --------------- 
+42928          00:01:46   00:00:00                    fortran 
+42928.batch    00:01:46   00:00:00                    fortran 

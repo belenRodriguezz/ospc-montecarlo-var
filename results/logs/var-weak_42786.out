@@ -1,0 +1,22 @@
+node=fortran job=42786 cpus=64 version=pool N0=20000000 rep=2
+102.53 89.66 81.87 70/6146 1785083
+   JOBID PARTITION                           NAME     USER ST       TIME  NODES CPUS TRES_PER_NOD NODELIST(REASON)
+   42858       cpu                      wf-strong     pc76  R    1:24:00      1   64          N/A fortran
+   42442       cpu                          bench     pc85  R    6:36:03      1   64          N/A fortran
+   42786       cpu                       var-weak     pc05  R       0:00      1   64          N/A fortran
+   42849       cpu             mi-droid-d24-truth rsagaste  R    1:15:30      1   64          N/A fortran
+   40589       gpu                        diff_pe rsanchez  R    6:39:33      1   16 gres/gpu:rtx fortran
+   38707       gpu                         george   hpca35  R      56:30      1   48   gres/gpu:1 fortran
+   42755 interacti          jupyterhub-singleuser     pc41  R    3:49:01      1    2          N/A fortran
+pid 1785081's current affinity list: 45,46,48-77,301,302,304-333
+pool     workers=1   n=20,000,000 assets=50 (synthetic)  VaR=27,341.09  ES=31,352.01  sim=11.91s  quantile=0.04s  total=11.96s
+pool     workers=2   n=40,000,000 assets=50 (synthetic)  VaR=27,349.29  ES=31,354.65  sim=12.11s  quantile=0.07s  total=12.19s
+pool     workers=4   n=80,000,000 assets=50 (synthetic)  VaR=27,345.04  ES=31,347.95  sim=12.28s  quantile=0.15s  total=12.44s
+pool     workers=8   n=160,000,000 assets=50 (synthetic)  VaR=27,340.05  ES=31,342.40  sim=13.02s  quantile=0.34s  total=13.36s
+pool     workers=16  n=320,000,000 assets=50 (synthetic)  VaR=27,335.19  ES=31,337.77  sim=16.02s  quantile=0.66s  total=16.70s
+pool     workers=32  n=640,000,000 assets=50 (synthetic)  VaR=27,336.17  ES=31,339.04  sim=18.66s  quantile=1.39s  total=20.07s
+pool     workers=64  n=1,280,000,000 assets=50 (synthetic)  VaR=27,336.06  ES=31,339.76  sim=24.22s  quantile=2.58s  total=26.85s
+JobID           Elapsed   TotalCPU     MaxRSS        NodeList 
+------------ ---------- ---------- ---------- --------------- 
+42786          00:01:55   00:00:00                    fortran 
+42786.batch    00:01:55   00:00:00                    fortran 

@@ -1,0 +1,13 @@
+node=fortran job=43130 cpus=64
+4.96 5.97 5.75 5/5234 2087712
+wrote results/overhead_startup.csv
+pool     workers=32  n=10,000,000 assets=40 (synthetic)  VaR=27,186.55  ES=31,163.63  sim=0.40s  quantile=0.02s  total=0.43s
+pool     workers=32  n=10,000,000 assets=40 (synthetic)  VaR=27,162.16  ES=31,144.20  sim=0.32s  quantile=0.02s  total=0.35s
+pool     workers=32  n=10,000,000 assets=40 (synthetic)  VaR=27,161.25  ES=31,132.74  sim=0.65s  quantile=0.02s  total=0.68s
+pool     workers=32  n=10,000,000 assets=40 (synthetic)  VaR=27,156.03  ES=31,134.85  sim=4.68s  quantile=0.02s  total=4.71s
+serial   workers=1   n=10,000,000 assets=40 (synthetic)  VaR=27,162.16  ES=31,144.20  sim=4.17s  quantile=0.02s  total=4.20s
+pool     workers=32  n=10,000,000 assets=40 (synthetic)  VaR=27,162.16  ES=31,144.20  sim=0.32s  quantile=0.02s  total=0.34s
+JobID           Elapsed   TotalCPU     MaxRSS        NodeList 
+------------ ---------- ---------- ---------- --------------- 
+43130          00:00:12   00:00:00                    fortran 
+43130.batch    00:00:12   00:00:00                    fortran 

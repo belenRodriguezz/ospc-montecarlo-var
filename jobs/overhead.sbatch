@@ -12,11 +12,13 @@
 #SBATCH --job-name=var-overhead
 #SBATCH --cpus-per-task=64
 #SBATCH --mem=16G
-#SBATCH --time=01:00:00
+#SBATCH --time=01:30:00
 #SBATCH --output=results/logs/%x_%j.out
 
 # Activate the course Python environment here if needed (see Blackboard instructions)
 cd "$SLURM_SUBMIT_DIR"
+set -e
+export PATH=/data/software/envs/ospc/bin:$PATH
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 
 N=${N:-10000000}
