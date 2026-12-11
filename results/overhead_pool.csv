@@ -1,0 +1,2 @@
+version,workers,n_scenarios,n_assets,batch_size,rep,method,t_setup,t_simulate,t_quantile,t_total,var,es,node,job_id,load1,date
+pool,32,10000000,40,100000,1,partition,0.0066,0.3170,0.0193,0.3429,27162.16391649171,31144.202015383802,fortran,43130,7.14990234375,2026-12-06T11:47:14

@@ -11,7 +11,9 @@ tests.py                 correctness: closed form (normal case), all versions eq
 get_data.py              calibrate on Euro Stoxx 50 prices -> data/params.npz (run on laptop/Colab)
 jobs/quick_test.sbatch   small test job (~1 min)
 jobs/strong_scaling.sbatch   strong scaling, workers 1..32, 5 repetitions
-analysis/plot_scaling.py tables + plots from results/*.csv
+analysis/make_figures.py every figure + table of the report -> results/figures/
+analysis/amdahl.py       Amdahl fit and Karp-Flatt metric (used by make_figures.py)
+analysis/plot_scaling.py first strong-scaling plot (superseded by make_figures.py)
 results/                 raw CSVs (one row per run), logs, plots
 ```
 
@@ -29,9 +31,31 @@ sbatch jobs/quick_test.sbatch                        # same, as a batch job
 sbatch jobs/strong_scaling.sbatch pool
 sbatch jobs/strong_scaling.sbatch threads
 squeue -u $USER                       # watch the queue
-python analysis/plot_scaling.py       # after the jobs finish -> results/strong_scaling.png
+python analysis/make_figures.py       # after the jobs finish -> results/figures/
 ```
 Change the problem size with `N=200000000 sbatch jobs/strong_scaling.sbatch pool`.
+
+## Figures and tables
+`python analysis/make_figures.py` (about 10 s, no cluster needed) reads every
+`results/**/*.csv` and rebuilds everything in `results/figures/`:
+
+| figure | tables | from |
+|---|---|---|
+| `strong_scaling.png` | `strong_scaling`, `serial_baselines` | `strong_*.csv`, `blas_*.csv` |
+| `weak_scaling.png` | `weak_scaling` | `weak_*.csv` |
+| `time_breakdown.png` | `time_breakdown` | `strong_*.csv` (t_setup / t_simulate / t_quantile) |
+| `overhead.png` | `overhead_startup`, `overhead_batchsize`, `data_movement` | `overhead_*.csv` |
+| `oversubscription.png` | `oversubscription` | `oversub_bt*.csv` |
+| `amdahl.png` | `amdahl_fit`, `karp_flatt` | strong-scaling medians |
+| `business_value.png` | `business_value` | strong-scaling medians |
+| — | `runs_by_job` (one line per Slurm job: node, reps, load) | all CSVs |
+
+Every table is saved as `.csv` and `.md` with median, min, max, IQR and the
+number of runs. Speedup is always against the serial median of the **same
+Slurm job** (same node, same load); Ray (job 38398) has no serial run in its
+job, so it uses the serial runs of the same node and size (column `baseline`).
+No run is ever removed: outliers are kept and explained in the report.
+`python analysis/amdahl.py` runs a self-check of the Amdahl/Karp-Flatt code.
 
 ## Design notes
 - **Random streams**: the scenarios are split into batches of `--batch-size`;
