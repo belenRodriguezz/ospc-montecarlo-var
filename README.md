@@ -79,17 +79,24 @@ Parts of the initial code were drafted with Claude (Anthropic) and reviewed /
 tested by the team. (Complete in the format required by the syllabus.)
 
 ## Ray version (additional technique)
-Ray tasks instead of a process pool; the shared inputs go through Ray's object store.
 
-Setup (once, needs Ray in its own virtual environment):
+Ray runs simulation batches as tasks instead of using a process pool. Workers read shared model inputs from Ray's object store.
 
-    python -m venv ~/ospc-ray-venv
-    ~/ospc-ray-venv/bin/pip install ray numpy
+From the repository root on the course cluster, create the environment once. If you already have this environment with Ray installed, reuse it.
 
-Run:
+    /data/software/envs/ospc/bin/python -m venv --system-site-packages "$HOME/ospc-ray-venv"
+    "$HOME/ospc-ray-venv/bin/python" -m pip install "ray==2.60.1"
 
-    ~/ospc-ray-venv/bin/python run.py --version ray --workers 4 --n 2000000   # tiny run
-    sbatch jobs/ray_scaling.sbatch                                            # strong scaling, workers 1..32
-    N=1100000000 sbatch jobs/ray_scaling.sbatch                               # 1.1B scenarios
+Run the correctness test and a small example:
 
-Note: jobs/ray_scaling.sbatch expects the venv at /home/pc55/ospc-ray-venv; change the PY line if yours is elsewhere. Results go to results/strong_ray.csv. Ray start-up (about 4 s) is timed separately as ray_init.
+    "$HOME/ospc-ray-venv/bin/python" test_ray.py
+    "$HOME/ospc-ray-venv/bin/python" run.py --version ray --workers 2 --n 2000000 --assets 50
+
+To reproduce the full strong-scaling experiment from job 38398 (1.1 billion scenarios, 50 assets, 1 to 32 workers, five repeats):
+
+    mkdir -p results/logs
+    N=1100000000 ASSETS=50 sbatch --cpus-per-task=62 --nodelist=julia --mem=48G --time=03:30:00 jobs/ray_scaling.sbatch
+
+The original run used synthetic model parameters and took about 2 h 10 min, excluding queue time. The 3 h 30 min above is the requested time limit. This benchmark is separate from the quick test.
+
+The original results are in `results/strong_ray.csv`. Each new job writes a separate `results/strong_ray_<job_id>.csv`. Ray startup is recorded as `ray_init` in the Slurm log. If your Ray environment is elsewhere, set `RAY_PYTHON` to its Python executable when submitting the job.
