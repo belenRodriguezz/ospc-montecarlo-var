@@ -18,27 +18,87 @@ results/                 raw CSVs (one row per run), logs, plots
 ```
 
 ## Quick start on the cluster (< 5 minutes)
+
+On a fresh clone, use the course Python environment. Run these commands from a Linux shell on the course cluster:
+
 ```bash
-git clone <repo-url> && cd <repo>
+git clone https://github.com/belenRodriguezz/ospc-montecarlo-var.git
+cd ospc-montecarlo-var
+export PATH="/data/software/envs/ospc/bin:$PATH"
 mkdir -p results/logs
-python tests.py                                      # correctness checks
-python run.py --version pool --workers 2 --n 2000000 # tiny run
-sbatch jobs/quick_test.sbatch                        # same, as a batch job
+python -c 'import numpy, threadpoolctl'
+python tests.py
+python run.py --version pool --workers 2 --n 2000000
 ```
 
-## Experiments
+If the dependency check fails, create a virtual environment using the course interpreter, install the dependencies, and repeat the last two commands:
+
 ```bash
-sbatch jobs/strong_scaling.sbatch pool
-sbatch jobs/strong_scaling.sbatch threads
-squeue -u $USER                       # watch the queue
-python analysis/make_figures.py       # after the jobs finish -> results/figures/
+python -m venv --system-site-packages "$HOME/ospc-var-venv"
+source "$HOME/ospc-var-venv/bin/activate"
+python -m pip install numpy threadpoolctl
 ```
-Change the problem size with `N=200000000 sbatch jobs/strong_scaling.sbatch pool`.
+
+To run the small check as a Slurm job, submit it from the repo root with the same environment active:
+
+```bash
+sbatch jobs/quick_test.sbatch
+```
+
+The five-minute target is runtime for the small check, not setup or time in the Slurm queue. Check the job log under `results/logs/` for `ALL TESTS PASSED`, followed by output from the small serial, threads and pool runs. Ray has its own environment and small test in the Ray section below.
+
+## Experiments on Slurm
+
+Use a separate, disposable clone to rerun experiments. Several scripts write to fixed CSV paths, so rerunning in a working submission clone can mix new measurements with the published ones. Keep the published CSVs unchanged and use them to rebuild the submitted figures. Run the commands below from the experiment clone's root:
+
+```bash
+mkdir -p results/logs
+```
+
+These are benchmark jobs, not part of the five-minute check. The non-Ray benchmark scripts use the course Python at `/data/software/envs/ospc/bin`; the BLAS experiment also needs `threadpoolctl` importable from that interpreter. Several scripts request 64 CPUs. Make sure your account has all 64 available before submitting those jobs, including any CPUs reserved by Jupyter. Jobs that use 64 workers should not be submitted with a smaller CPU request. Wait for jobs to finish before submitting more if you are near the course limit; `squeue -u "$USER"` shows your jobs.
+
+### Strong and weak scaling
+
+The full strong-scaling workload is 1.1 billion scenarios and 50 assets, using synthetic parameters. The weak-scaling workload starts at 20 million scenarios per worker and grows with the worker count, keeping 50 assets. Each script runs one repetition per job. Submit each example for both `pool` and `threads` and for `REP` values 1 through 5, in groups that fit your Slurm limits. Strong scaling includes a serial baseline in each job.
+
+```bash
+REP=1 N=1100000000 ASSETS=50 sbatch jobs/strong_scaling.sbatch pool
+REP=1 N0=20000000 ASSETS=50 sbatch jobs/weak_scaling.sbatch pool
+```
+
+The Ray benchmark uses the command in the Ray section below. The BLAS-only comparison, oversubscription check and thread batch-size sweep use the smaller 100-million-scenario, 50-asset workload:
+
+```bash
+N=100000000 ASSETS=50 sbatch jobs/blas_scaling.sbatch
+N=100000000 ASSETS=50 sbatch jobs/oversub.sbatch
+N=100000000 ASSETS=50 sbatch jobs/threads_batch.sbatch
+```
+
+### Overhead, calibration and profiling
+
+The overhead job measures process startup, batch-size effects and overhead from moving results. The other jobs cover serial workload sizing, runtime stages, system calls and process/memory behavior. Submit only the jobs you need:
+
+```bash
+N=10000000 sbatch jobs/overhead.sbatch
+sbatch calibrate.sbatch
+sbatch jobs/profile.sbatch
+sbatch jobs/stage_study.sbatch
+sbatch jobs/strace_serial.sbatch
+sbatch jobs/pool8-50assets.sbatch
+sbatch jobs/pool8-htop.sbatch
+```
+
+Logs are under `results/logs/`, raw CSVs are under `results/`, and some profiling jobs write to job-specific subfolders under `results/`. Tools such as `strace` and node names such as `julia` are specific to the course cluster.
 
 ## Figures and tables
-`python analysis/make_figures.py` (about 10 s, no cluster needed) reads every
-`results/**/*.csv` and rebuilds everything in `results/figures/`:
 
+From the repository root, use the committed CSVs to rebuild the submitted figures. The plotting tools need NumPy, pandas, SciPy, Matplotlib and tabulate. In your Python environment, install the missing packages and run:
+
+```bash
+python -m pip install numpy pandas scipy matplotlib tabulate
+python analysis/amdahl.py
+python analysis/make_figures.py
+```
 | figure | tables | from |
 |---|---|---|
 | `strong_scaling.png` | `strong_scaling`, `serial_baselines` | `strong_*.csv`, `blas_*.csv` |
@@ -75,8 +135,7 @@ No run is ever removed: outliers are kept and explained in the report.
   digits because the tail is summed in a different order.
 
 ## Generative AI
-Parts of the initial code were drafted with Claude (Anthropic) and reviewed /
-tested by the team. (Complete in the format required by the syllabus.)
+We used Claude (Anthropic) and Instinct to help draft and troubleshoot parts of the code and prepare project documentation. Our prompts focused on implementation, testing, and how to run the experiments. We reviewed and tested the code and checked the reported results against the measurements from the course cluster.
 
 ## Ray version (additional technique)
 
